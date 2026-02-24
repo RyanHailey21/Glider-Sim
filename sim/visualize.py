@@ -88,22 +88,36 @@ def plot_design_space(history_span, history_fitness):
     """
     plt.figure(figsize=(8, 6))
     
-    # Plot all evaluated points as a scatter plot
-    # Use colormap to show progression (early iterations light, late iterations dark)
-    evals = np.arange(len(history_span))
-    scatter = plt.scatter(history_span, history_fitness, c=evals, cmap='viridis', alpha=0.6, edgecolors='none')
+    # Filter out penalties (which show up as -1e9 from evaluate_glider)
+    valid_span = []
+    valid_fitness = []
+    valid_evals = []
+    
+    for i, (s, f) in enumerate(zip(history_span, history_fitness)):
+        if f > -100:  # Valid flight times are positive
+            valid_span.append(s)
+            valid_fitness.append(f)
+            valid_evals.append(i)
+            
+    if not valid_span:
+        print("No valid flights found to plot in the design space.")
+        plt.close()
+        return
+    
+    # Plot valid evaluated points as a scatter plot
+    scatter = plt.scatter(valid_span, valid_fitness, c=valid_evals, cmap='viridis', alpha=0.6, edgecolors='none')
     
     cbar = plt.colorbar(scatter)
-    cbar.set_label('Evaluation Number (Time)')
+    cbar.set_label('Evaluation sequence')
     
-    plt.title("Design Space Exploration: Wing Span vs Flight Time")
+    plt.title("Valid Design Space: Wing Span vs Flight Time")
     plt.xlabel("Tested Wing Span (m)")
     plt.ylabel("Flight Time (s)")
     plt.grid(True, alpha=0.3)
     
     # Highlight the best point found
-    best_idx = np.argmax(history_fitness)
-    plt.plot(history_span[best_idx], history_fitness[best_idx], 'r*', markersize=15, label="Best Design")
+    best_idx = np.argmax(valid_fitness)
+    plt.plot(valid_span[best_idx], valid_fitness[best_idx], 'r*', markersize=15, label="Best Design")
     plt.legend()
     
     plt.show(block=False)
