@@ -8,7 +8,8 @@ from sim.optimize import run_optimization, vector_to_design
 from sim.config import SimConfig
 from sim.evaluate import evaluate_glider
 from sim.massprops import compute_mass_props
-from sim.visualize import plot_flight_path, plot_glider_schematic
+from sim.visualize import plot_flight_path, plot_glider_schematic, plot_design_space
+from sim.geometry import decode_design
 import matplotlib.pyplot as plt
 
 def main():
@@ -18,7 +19,7 @@ def main():
     print("Running CMA-ES...")
     
     # Run optimization (using small populations/iters for testing)
-    best_vec, best_fitness = run_optimization(popsize=16, maxiter=20, plot=False)
+    best_vec, best_fitness, hist_span, hist_fit = run_optimization(popsize=16, maxiter=20, plot=False)
     
     print("\n--- Optimization Complete ---")
     best_time = -best_fitness
@@ -35,8 +36,11 @@ def main():
     print(f"  Status: {info['status']}")
     
     # Generate Visuals
-    mass = compute_mass_props(best_design, config)
-    plot_glider_schematic(best_design, mass)
+    decoded_design = decode_design(best_design, config)
+    mass = compute_mass_props(decoded_design, config)
+    
+    plot_design_space(hist_span, hist_fit)
+    plot_glider_schematic(decoded_design, mass)
     plot_flight_path(info)
     
     print("\nVisualizations generated. Close the windows to exit.")

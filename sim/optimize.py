@@ -69,6 +69,10 @@ def run_optimization(popsize=16, maxiter=50, plot=False) -> Tuple[np.ndarray, fl
     
     logger = cma.CMADataLogger().register(es)
     
+    # Store history for design space plotting
+    history_fitness = []
+    history_span = []
+    
     while not es.stop():
         solutions = es.ask()
         
@@ -77,6 +81,11 @@ def run_optimization(popsize=16, maxiter=50, plot=False) -> Tuple[np.ndarray, fl
         # Future enhancement is ProcessPoolExecutor.
         fitnesses = [obj_func(sol) for sol in solutions]
         
+        # Log to local arrays
+        for sol, fit in zip(solutions, fitnesses):
+            history_fitness.append(-fit) # convert back to positive flight time
+            history_span.append(sol[0])  # Span is at index 0
+            
         es.tell(solutions, fitnesses)
         logger.add()
         es.disp()
@@ -86,4 +95,4 @@ def run_optimization(popsize=16, maxiter=50, plot=False) -> Tuple[np.ndarray, fl
     if plot:
         pass # Turned off per user request
         
-    return res.xbest, res.fbest
+    return res.xbest, res.fbest, history_span, history_fitness

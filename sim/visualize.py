@@ -79,3 +79,31 @@ def plot_glider_schematic(design: DecodedDesign, mass):
     ax.legend(loc='upper right')
     
     plt.show(block=False)
+
+def plot_design_space(history_span, history_fitness):
+    """
+    Plots the design space explored by the optimizer.
+    For this example, we plot Wing Span vs. Flight Time to show the tradeoffs
+    and convergence behavior across all evaluations.
+    """
+    plt.figure(figsize=(8, 6))
+    
+    # Plot all evaluated points as a scatter plot
+    # Use colormap to show progression (early iterations light, late iterations dark)
+    evals = np.arange(len(history_span))
+    scatter = plt.scatter(history_span, history_fitness, c=evals, cmap='viridis', alpha=0.6, edgecolors='none')
+    
+    cbar = plt.colorbar(scatter)
+    cbar.set_label('Evaluation Number (Time)')
+    
+    plt.title("Design Space Exploration: Wing Span vs Flight Time")
+    plt.xlabel("Tested Wing Span (m)")
+    plt.ylabel("Flight Time (s)")
+    plt.grid(True, alpha=0.3)
+    
+    # Highlight the best point found
+    best_idx = np.argmax(history_fitness)
+    plt.plot(history_span[best_idx], history_fitness[best_idx], 'r*', markersize=15, label="Best Design")
+    plt.legend()
+    
+    plt.show(block=False)
