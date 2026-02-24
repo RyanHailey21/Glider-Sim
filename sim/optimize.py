@@ -84,10 +84,6 @@ def run_optimization(popsize=16, maxiter=50, plot=False) -> Tuple[np.ndarray, fl
     res = es.result
     
     if plot:
-        logger.plot()
-        import matplotlib.pyplot as plt
-        plt.ion() # Added interactive mode
-        plt.title("CMA-ES Optimization Convergence")
-        plt.show(block=True)
+        pass # Turned off per user request
         
     return res.xbest, res.fbest
